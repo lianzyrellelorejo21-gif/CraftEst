@@ -1,0 +1,3 @@
+class RegisterUsecase {
+  const RegisterUsecase();
+}

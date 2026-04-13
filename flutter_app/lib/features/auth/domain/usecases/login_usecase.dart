@@ -1,0 +1,3 @@
+class LoginUsecase {
+  const LoginUsecase();
+}

@@ -1,0 +1,2 @@
+-- flowers.sql
+-- Canonical DDL is in database/migrations/005_flowers.sql

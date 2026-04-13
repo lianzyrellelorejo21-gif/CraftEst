@@ -1,0 +1,3 @@
+﻿-- categories.sql
+-- Canonical schema is managed in database/migrations/001_init.sql.
+-- Keep this file as module-level reference if you decide to split DDL per table.

@@ -1,0 +1,3 @@
+class LogoutUsecase {
+  const LogoutUsecase();
+}

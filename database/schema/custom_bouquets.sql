@@ -1,0 +1,2 @@
+-- custom_bouquets.sql
+-- Canonical DDL is in database/migrations/006_custom_bouquets.sql

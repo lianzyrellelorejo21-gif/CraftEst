@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Spring Garden Bouquet",
+    "description": "Mixed seasonal flowers in soft pastels.",
+    "price": 1899.00,
+    "category_slug": "bouquets",
+    "stock_quantity": 25,
+    "image_urls": ["https://images.unsplash.com/photo-1490750967868-88aa4486c7c2?w=800"]
+  },
+  {
+    "name": "Classic Red Roses (12)",
+    "description": "One dozen premium red roses.",
+    "price": 2499.00,
+    "category_slug": "roses",
+    "stock_quantity": 40,
+    "image_urls": ["https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800"]
+  },
+  {
+    "name": "Sunshine Sunflowers",
+    "description": "Bright sunflowers with greenery.",
+    "price": 1299.00,
+    "category_slug": "seasonal",
+    "stock_quantity": 15,
+    "image_urls": ["https://images.unsplash.com/photo-1597848212624-e2e921256dcd?w=800"]
+  }
+]

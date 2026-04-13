@@ -1,0 +1,6 @@
+[
+  { "name": "Bouquets", "slug": "bouquets", "description": "Hand-tied bouquets" },
+  { "name": "Roses", "slug": "roses", "description": "Classic roses" },
+  { "name": "Seasonal", "slug": "seasonal", "description": "Seasonal blooms" },
+  { "name": "Plants", "slug": "plants", "description": "Potted plants" }
+]
