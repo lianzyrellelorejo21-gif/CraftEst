@@ -11,7 +11,9 @@ final adminOverviewProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   return res.data ?? <String, dynamic>{};
 });
 
-final adminTodaySummaryProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+final adminTodaySummaryProvider = FutureProvider<Map<String, dynamic>>((
+  ref,
+) async {
   final dio = ref.watch(dioProvider);
   final res = await dio.get<Map<String, dynamic>>('/admin/dashboard/today');
   return res.data ?? <String, dynamic>{};
@@ -45,7 +47,9 @@ final adminAttentionProvider = FutureProvider<Map<String, int>>((ref) async {
   var codUnconfirmed = 0;
   for (final row in rows) {
     final status = (row['status'] ?? '').toString().toLowerCase();
-    final paymentStatus = (row['payment_status'] ?? '').toString().toLowerCase();
+    final paymentStatus = (row['payment_status'] ?? '')
+        .toString()
+        .toLowerCase();
     final createdAt = DateTime.tryParse((row['created_at'] ?? '').toString());
 
     if (status == 'pending' && createdAt != null) {
@@ -60,13 +64,12 @@ final adminAttentionProvider = FutureProvider<Map<String, int>>((ref) async {
     }
   }
 
-  return {
-    'stuck_pending': stuckPending,
-    'cod_unconfirmed': codUnconfirmed,
-  };
+  return {'stuck_pending': stuckPending, 'cod_unconfirmed': codUnconfirmed};
 });
 
-final adminOrderPipelineProvider = FutureProvider<Map<String, int>>((ref) async {
+final adminOrderPipelineProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
   final dio = ref.watch(dioProvider);
   final res = await dio.get<Map<String, dynamic>>(
     '/admin/orders',

@@ -21,20 +21,19 @@ final adminInventoryProvider = FutureProvider<List<Map<String, dynamic>>>((
       .toList();
 });
 
-final adminInventoryHistoryProvider = FutureProvider<List<Map<String, dynamic>>>((
-  ref,
-) async {
-  final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>(
-    '/admin/inventory/history',
-    queryParameters: {'limit': 50},
-  );
-  final list = (res.data?['data'] as List<dynamic>? ?? const []);
-  return list
-      .whereType<Map>()
-      .map((e) => Map<String, dynamic>.from(e))
-      .toList();
-});
+final adminInventoryHistoryProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+      final dio = ref.watch(dioProvider);
+      final res = await dio.get<Map<String, dynamic>>(
+        '/admin/inventory/history',
+        queryParameters: {'limit': 50},
+      );
+      final list = (res.data?['data'] as List<dynamic>? ?? const []);
+      return list
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    });
 
 class AdminInventoryPage extends ConsumerStatefulWidget {
   const AdminInventoryPage({super.key});
@@ -80,7 +79,8 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
   String _error(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -139,10 +139,14 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.patch('/admin/inventory/${product['id']}', data: {
-        'quantity_delta': delta,
-        if (reasonCtrl.text.trim().isNotEmpty) 'reason': reasonCtrl.text.trim(),
-      });
+      await dio.patch(
+        '/admin/inventory/${product['id']}',
+        data: {
+          'quantity_delta': delta,
+          if (reasonCtrl.text.trim().isNotEmpty)
+            'reason': reasonCtrl.text.trim(),
+        },
+      );
       ref.invalidate(adminInventoryProvider);
       ref.invalidate(adminInventoryHistoryProvider);
       if (!mounted) return;
@@ -151,7 +155,9 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
       ).showSnackBar(const SnackBar(content: Text('Stock updated')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_error(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_error(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -162,10 +168,10 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.patch('/admin/inventory/${product['id']}', data: {
-        'quantity_delta': delta,
-        'reason': 'Quick restock +$delta',
-      });
+      await dio.patch(
+        '/admin/inventory/${product['id']}',
+        data: {'quantity_delta': delta, 'reason': 'Quick restock +$delta'},
+      );
       ref.invalidate(adminInventoryProvider);
       ref.invalidate(adminInventoryHistoryProvider);
       if (!mounted) return;
@@ -174,7 +180,9 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_error(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_error(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -220,22 +228,30 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
                 if (items.isEmpty) {
                   return const AdminEmptyStateCard(
                     title: 'No active products',
-                    subtitle: 'Add or activate products to start inventory tracking.',
+                    subtitle:
+                        'Add or activate products to start inventory tracking.',
                     icon: Icons.inventory_2_outlined,
                   );
                 }
-                final sorted = [...items]..sort((a, b) {
+                final sorted = [...items]
+                  ..sort((a, b) {
                     final ar = _riskLevel(a);
                     final br = _riskLevel(b);
                     final rank = {'critical': 0, 'low': 1, 'healthy': 2};
-                    final compareRisk = (rank[ar] ?? 99).compareTo(rank[br] ?? 99);
+                    final compareRisk = (rank[ar] ?? 99).compareTo(
+                      rank[br] ?? 99,
+                    );
                     if (compareRisk != 0) return compareRisk;
-                    return _toInt(a['available']).compareTo(_toInt(b['available']));
+                    return _toInt(
+                      a['available'],
+                    ).compareTo(_toInt(b['available']));
                   });
                 final criticalCount = sorted
                     .where((p) => _riskLevel(p) == 'critical')
                     .length;
-                final lowCount = sorted.where((p) => _riskLevel(p) == 'low').length;
+                final lowCount = sorted
+                    .where((p) => _riskLevel(p) == 'low')
+                    .length;
                 final healthyCount = sorted
                     .where((p) => _riskLevel(p) == 'healthy')
                     .length;
@@ -291,7 +307,9 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
                             ),
                             const SizedBox(height: 8),
                             if (lowStock.isEmpty)
-                              const Text('Great job. No low-stock items right now.')
+                              const Text(
+                                'Great job. No low-stock items right now.',
+                              )
                             else
                               ...lowStock.map((p) {
                                 final available = _toInt(p['available']);
@@ -335,7 +353,9 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
                           title: Row(
                             children: [
                               Expanded(
-                                child: Text((p['name'] ?? 'Product').toString()),
+                                child: Text(
+                                  (p['name'] ?? 'Product').toString(),
+                                ),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -364,7 +384,9 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               TextButton(
-                                onPressed: _busy ? null : () => _quickRestock(p, 10),
+                                onPressed: _busy
+                                    ? null
+                                    : () => _quickRestock(p, 10),
                                 child: const Text('+10'),
                               ),
                               OutlinedButton(
@@ -412,11 +434,15 @@ class _AdminInventoryPageState extends ConsumerState<AdminInventoryPage> {
                 }
                 return Column(
                   children: rows.map((r) {
-                    final delta = int.tryParse((r['quantity_delta'] ?? '0').toString()) ?? 0;
+                    final delta =
+                        int.tryParse((r['quantity_delta'] ?? '0').toString()) ??
+                        0;
                     final deltaLabel = delta > 0 ? '+$delta' : '$delta';
                     return Card(
                       child: ListTile(
-                        title: Text((r['product_name'] ?? 'Product').toString()),
+                        title: Text(
+                          (r['product_name'] ?? 'Product').toString(),
+                        ),
                         subtitle: Text(
                           '${r['reason'] ?? 'No reason'}\nBy: ${(r['created_by_email'] ?? 'system').toString()}',
                         ),
@@ -488,4 +514,3 @@ class _StatPill extends StatelessWidget {
     );
   }
 }
-

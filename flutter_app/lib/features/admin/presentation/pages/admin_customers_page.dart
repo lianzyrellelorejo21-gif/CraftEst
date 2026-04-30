@@ -14,10 +14,7 @@ final adminCustomersProvider = FutureProvider<List<Map<String, dynamic>>>((
   final search = ref.watch(customerSearchProvider).trim();
   final res = await dio.get<Map<String, dynamic>>(
     '/admin/customers',
-    queryParameters: {
-      'limit': 100,
-      if (search.isNotEmpty) 'search': search,
-    },
+    queryParameters: {'limit': 100, if (search.isNotEmpty) 'search': search},
   );
   final list = (res.data?['data'] as List<dynamic>? ?? const []);
   return list
@@ -87,7 +84,9 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
-                  Text('${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}'),
+                  Text(
+                    '${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}',
+                  ),
                   Text((profile['email'] ?? '-').toString()),
                   Text((profile['phone_number'] ?? '-').toString()),
                   const SizedBox(height: 8),
@@ -143,7 +142,9 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     }
   }
 
@@ -163,7 +164,8 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
               padding: EdgeInsets.fromLTRB(12, 12, 12, 2),
               child: AdminPageHeader(
                 title: 'Customers',
-                subtitle: 'Search and review customer profiles and order history.',
+                subtitle:
+                    'Search and review customer profiles and order history.',
                 icon: Icons.people_outline,
               ),
             ),
@@ -175,7 +177,8 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
                   hintText: 'Search customer by name or email',
                   prefixIcon: Icon(Icons.search),
                 ),
-                onChanged: (v) => ref.read(customerSearchProvider.notifier).state = v,
+                onChanged: (v) =>
+                    ref.read(customerSearchProvider.notifier).state = v,
               ),
             ),
             Expanded(
@@ -186,13 +189,17 @@ class _AdminCustomersPageState extends ConsumerState<AdminCustomersPage> {
                       padding: EdgeInsets.all(12),
                       child: AdminEmptyStateCard(
                         title: 'No customers found',
-                        subtitle: 'Try a different search term or clear the search input.',
+                        subtitle:
+                            'Try a different search term or clear the search input.',
                         icon: Icons.people_outline,
                       ),
                     );
                   }
                   return ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     itemCount: customers.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, i) {

@@ -53,7 +53,9 @@ class AdminOverviewPage extends ConsumerWidget {
           children: [
             asyncOverview.when(
               data: (data) {
-                final totals = (data['totals'] as Map?)?.cast<String, dynamic>() ?? const {};
+                final totals =
+                    (data['totals'] as Map?)?.cast<String, dynamic>() ??
+                    const {};
                 final recentOrders =
                     (data['recent_orders'] as List<dynamic>? ?? const [])
                         .whereType<Map>()
@@ -106,9 +108,8 @@ class AdminOverviewPage extends ConsumerWidget {
                           children: [
                             Text(
                               'Quick Actions',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 10),
                             Wrap(
@@ -121,27 +122,35 @@ class AdminOverviewPage extends ConsumerWidget {
                                   label: const Text('Manage Orders'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/inventory'),
+                                  onPressed: () =>
+                                      context.go('/admin/inventory'),
                                   icon: const Icon(Icons.inventory_2_outlined),
                                   label: const Text('Inventory Alerts'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/custom-bouquets'),
-                                  icon: const Icon(Icons.local_florist_outlined),
+                                  onPressed: () =>
+                                      context.go('/admin/custom-bouquets'),
+                                  icon: const Icon(
+                                    Icons.local_florist_outlined,
+                                  ),
                                   label: const Text('Bouquet Queue'),
                                 ),
                                 OutlinedButton.icon(
                                   onPressed: () => context.go('/admin/orders'),
-                                  icon: const Icon(Icons.local_shipping_outlined),
+                                  icon: const Icon(
+                                    Icons.local_shipping_outlined,
+                                  ),
                                   label: const Text('Delivery Tools'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/customers'),
+                                  onPressed: () =>
+                                      context.go('/admin/customers'),
                                   icon: const Icon(Icons.people_outline),
                                   label: const Text('Customers'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/analytics'),
+                                  onPressed: () =>
+                                      context.go('/admin/analytics'),
                                   icon: const Icon(Icons.query_stats_outlined),
                                   label: const Text('Analytics'),
                                 ),
@@ -151,12 +160,14 @@ class AdminOverviewPage extends ConsumerWidget {
                                   label: const Text('Reports'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/promotions'),
+                                  onPressed: () =>
+                                      context.go('/admin/promotions'),
                                   icon: const Icon(Icons.local_offer_outlined),
                                   label: const Text('Promotions'),
                                 ),
                                 OutlinedButton.icon(
-                                  onPressed: () => context.go('/admin/settings'),
+                                  onPressed: () =>
+                                      context.go('/admin/settings'),
                                   icon: const Icon(Icons.settings_outlined),
                                   label: const Text('Settings'),
                                 ),
@@ -186,13 +197,17 @@ class AdminOverviewPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     if (recentOrders.isEmpty)
-                      const Card(child: ListTile(title: Text('No recent orders')))
+                      const Card(
+                        child: ListTile(title: Text('No recent orders')),
+                      )
                     else
                       ...recentOrders.take(5).map((o) {
                         final status = (o['status'] ?? 'pending').toString();
                         return Card(
                           child: ListTile(
-                            title: Text((o['order_number'] ?? 'Order').toString()),
+                            title: Text(
+                              (o['order_number'] ?? 'Order').toString(),
+                            ),
                             subtitle: Text(
                               '${o['first_name'] ?? ''} ${o['last_name'] ?? ''}\n₱${o['total_amount'] ?? 0}',
                             ),
@@ -221,9 +236,9 @@ class AdminOverviewPage extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               'Low Stock Alerts',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             asyncLowStock.when(
@@ -244,7 +259,10 @@ class AdminOverviewPage extends ConsumerWidget {
                         subtitle: Text(
                           'Available: ${row['available'] ?? 0}  •  Reserved: ${row['reserved_stock'] ?? 0}',
                         ),
-                        trailing: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                        trailing: const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Colors.orange,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -295,9 +313,9 @@ class _KpiCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 value,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -336,7 +354,11 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         status.replaceAll('_', ' '),
-        style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
       ),
     );
   }

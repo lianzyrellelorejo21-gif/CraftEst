@@ -84,7 +84,8 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   String _errorText(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -114,17 +115,23 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                     children: [
                       TextField(
                         controller: _first,
-                        decoration: const InputDecoration(labelText: 'First name'),
+                        decoration: const InputDecoration(
+                          labelText: 'First name',
+                        ),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _last,
-                        decoration: const InputDecoration(labelText: 'Last name'),
+                        decoration: const InputDecoration(
+                          labelText: 'Last name',
+                        ),
                       ),
                       const SizedBox(height: 10),
                       TextField(
                         controller: _phone,
-                        decoration: const InputDecoration(labelText: 'Phone number'),
+                        decoration: const InputDecoration(
+                          labelText: 'Phone number',
+                        ),
                         keyboardType: TextInputType.phone,
                       ),
                     ],

@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,21 +10,26 @@ final sellerBouquetSummaryProvider = FutureProvider<Map<String, dynamic>>((
   ref,
 ) async {
   final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>('/seller/custom-bouquets/summary');
+  final res = await dio.get<Map<String, dynamic>>(
+    '/seller/custom-bouquets/summary',
+  );
   return res.data ?? <String, dynamic>{};
 });
 
-final sellerRecentBouquetsProvider = FutureProvider<List<Map<String, dynamic>>>((
-  ref,
-) async {
-  final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>(
-    '/seller/custom-bouquets',
-    queryParameters: {'limit': 8},
-  );
-  final list = (res.data?['data'] as List<dynamic>? ?? const []);
-  return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-});
+final sellerRecentBouquetsProvider = FutureProvider<List<Map<String, dynamic>>>(
+  (ref) async {
+    final dio = ref.watch(dioProvider);
+    final res = await dio.get<Map<String, dynamic>>(
+      '/seller/custom-bouquets',
+      queryParameters: {'limit': 8},
+    );
+    final list = (res.data?['data'] as List<dynamic>? ?? const []);
+    return list
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  },
+);
 
 class SellerOverviewPage extends ConsumerWidget {
   const SellerOverviewPage({super.key});
@@ -102,7 +106,8 @@ class SellerOverviewPage extends ConsumerWidget {
             asyncOverview.when(
               data: (data) {
                 final totals =
-                    (data['totals'] as Map?)?.cast<String, dynamic>() ?? const {};
+                    (data['totals'] as Map?)?.cast<String, dynamic>() ??
+                    const {};
                 return Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -230,16 +235,22 @@ class SellerOverviewPage extends ConsumerWidget {
                   return const Card(
                     child: ListTile(
                       title: Text('No custom bouquet orders yet'),
-                      subtitle: Text('Orders will appear here once customers place them.'),
+                      subtitle: Text(
+                        'Orders will appear here once customers place them.',
+                      ),
                     ),
                   );
                 }
                 return Column(
                   children: rows.map((row) {
                     final orderNumber = row['order_number'] ?? 'N/A';
-                    final status = '${row['status'] ?? '-'}'.replaceAll('_', ' ');
-                    final customer = '${row['first_name'] ?? ''} ${row['last_name'] ?? ''}'
-                        .trim();
+                    final status = '${row['status'] ?? '-'}'.replaceAll(
+                      '_',
+                      ' ',
+                    );
+                    final customer =
+                        '${row['first_name'] ?? ''} ${row['last_name'] ?? ''}'
+                            .trim();
                     return Card(
                       child: ListTile(
                         leading: const Icon(Icons.assignment_outlined),
@@ -303,9 +314,9 @@ class _MetricCard extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(title),

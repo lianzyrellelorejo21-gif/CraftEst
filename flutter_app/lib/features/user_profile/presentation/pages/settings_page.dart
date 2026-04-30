@@ -28,7 +28,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     if (_changingPassword) return;
     if (_next.text.trim().length < 8) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('New password must be at least 8 characters.')),
+        const SnackBar(
+          content: Text('New password must be at least 8 characters.'),
+        ),
       );
       return;
     }
@@ -38,17 +40,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       final dio = ref.read(dioProvider);
       await dio.post(
         '/profile/change-password',
-        data: {
-          'current_password': _current.text,
-          'new_password': _next.text,
-        },
+        data: {'current_password': _current.text, 'new_password': _next.text},
       );
       if (!mounted) return;
       _current.clear();
       _next.clear();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Password updated successfully.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password updated successfully.')),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -62,7 +61,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String _errorText(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -91,15 +91,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               children: [
                 Text(
                   'Security',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _current,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Current password'),
+                  decoration: const InputDecoration(
+                    labelText: 'Current password',
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -114,7 +116,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     backgroundColor: AppColors.sageDark,
                     foregroundColor: Colors.white,
                   ),
-                  child: Text(_changingPassword ? 'Updating...' : 'Change Password'),
+                  child: Text(
+                    _changingPassword ? 'Updating...' : 'Change Password',
+                  ),
                 ),
               ],
             ),

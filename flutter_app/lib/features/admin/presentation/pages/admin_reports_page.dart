@@ -9,7 +9,9 @@ import '../widgets/admin_ui.dart';
 final reportsFromDateProvider = StateProvider<DateTime?>((ref) => null);
 final reportsToDateProvider = StateProvider<DateTime?>((ref) => null);
 
-final adminRevenueReportProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+final adminRevenueReportProvider = FutureProvider<Map<String, dynamic>>((
+  ref,
+) async {
   final dio = ref.watch(dioProvider);
   final from = ref.watch(reportsFromDateProvider);
   final to = ref.watch(reportsToDateProvider);
@@ -43,7 +45,8 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
   String _err(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -124,7 +127,11 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
               runSpacing: 8,
               children: [
                 _sectionChip('financial', 'Financial', Icons.payments_outlined),
-                _sectionChip('operations', 'Operations', Icons.settings_suggest_outlined),
+                _sectionChip(
+                  'operations',
+                  'Operations',
+                  Icons.settings_suggest_outlined,
+                ),
                 _sectionChip('customer', 'Customer', Icons.people_outline),
                 _sectionChip('risk', 'Risk', Icons.warning_amber_outlined),
               ],
@@ -135,20 +142,14 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => _pickDate(
-                    context: context,
-                    ref: ref,
-                    isFrom: true,
-                  ),
+                  onPressed: () =>
+                      _pickDate(context: context, ref: ref, isFrom: true),
                   icon: const Icon(Icons.calendar_month_outlined),
                   label: Text('From: ${from == null ? 'Any' : _fmtDate(from)}'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _pickDate(
-                    context: context,
-                    ref: ref,
-                    isFrom: false,
-                  ),
+                  onPressed: () =>
+                      _pickDate(context: context, ref: ref, isFrom: false),
                   icon: const Icon(Icons.event_outlined),
                   label: Text('To: ${to == null ? 'Any' : _fmtDate(to)}'),
                 ),
@@ -184,7 +185,9 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
             const SizedBox(height: 10),
             asyncReport.when(
               data: (data) {
-                final totals = (data['totals'] as Map?)?.cast<String, dynamic>() ?? const {};
+                final totals =
+                    (data['totals'] as Map?)?.cast<String, dynamic>() ??
+                    const {};
                 final rows = (data['data'] as List<dynamic>? ?? const [])
                     .whereType<Map>()
                     .map((e) => Map<String, dynamic>.from(e))
@@ -193,7 +196,9 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
                     int.tryParse('${totals['total_orders'] ?? 0}') ?? 0;
                 final totalRevenue =
                     double.tryParse('${totals['total_revenue'] ?? 0}') ?? 0.0;
-                final avgDailyRevenue = rows.isEmpty ? 0.0 : totalRevenue / rows.length;
+                final avgDailyRevenue = rows.isEmpty
+                    ? 0.0
+                    : totalRevenue / rows.length;
                 final maxRevenue = rows.fold<double>(1, (m, row) {
                   final r = double.tryParse('${row['revenue'] ?? 0}') ?? 0;
                   return r > m ? r : m;
@@ -238,8 +243,11 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
                         )
                       else
                         ...rows.map((row) {
-                          final revenue = double.tryParse('${row['revenue'] ?? 0}') ?? 0;
-                          final ratio = (revenue / maxRevenue).clamp(0, 1).toDouble();
+                          final revenue =
+                              double.tryParse('${row['revenue'] ?? 0}') ?? 0;
+                          final ratio = (revenue / maxRevenue)
+                              .clamp(0, 1)
+                              .toDouble();
                           return Card(
                             child: ListTile(
                               title: Text('${row['date'] ?? '-'}'),
@@ -339,9 +347,9 @@ class _ReportMetric extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(title),

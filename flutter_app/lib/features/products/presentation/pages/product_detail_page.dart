@@ -69,9 +69,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                               ? Image.network(
                                   p.imageUrls.first,
                                   fit: BoxFit.cover,
-                                  errorBuilder:
-                                      (context, error, stackTrace) =>
-                                          _imagePlaceholder(),
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      _imagePlaceholder(),
                                 )
                               : _imagePlaceholder(),
                         ),

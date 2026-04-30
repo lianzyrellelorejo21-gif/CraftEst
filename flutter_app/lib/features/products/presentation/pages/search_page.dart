@@ -53,7 +53,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 hintText: 'Search flowers...',
                 prefixIcon: Icon(Icons.search),
               ),
-              onChanged: (v) => ref.read(_searchQueryProvider.notifier).state = v,
+              onChanged: (v) =>
+                  ref.read(_searchQueryProvider.notifier).state = v,
             ),
           ),
           Padding(
@@ -68,11 +69,23 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       isDense: true,
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'name_asc', child: Text('Name A-Z')),
+                      DropdownMenuItem(
+                        value: 'name_asc',
+                        child: Text('Name A-Z'),
+                      ),
                       DropdownMenuItem(value: 'newest', child: Text('Newest')),
-                      DropdownMenuItem(value: 'price_asc', child: Text('Price Low-High')),
-                      DropdownMenuItem(value: 'price_desc', child: Text('Price High-Low')),
-                      DropdownMenuItem(value: 'rating_desc', child: Text('Top Rated')),
+                      DropdownMenuItem(
+                        value: 'price_asc',
+                        child: Text('Price Low-High'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'price_desc',
+                        child: Text('Price High-Low'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'rating_desc',
+                        child: Text('Top Rated'),
+                      ),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -85,7 +98,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 FilterChip(
                   label: const Text('In stock'),
                   selected: availableOnly,
-                  onSelected: (v) => ref.read(_availableOnlyProvider.notifier).state = v,
+                  onSelected: (v) =>
+                      ref.read(_availableOnlyProvider.notifier).state = v,
                 ),
               ],
             ),
@@ -112,7 +126,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       child: ProductCard(
                         name: p.name,
                         priceLabel: formatMoney(p.price),
-                        imageUrl: p.imageUrls.isNotEmpty ? p.imageUrls.first : null,
+                        imageUrl: p.imageUrls.isNotEmpty
+                            ? p.imageUrls.first
+                            : null,
                         onTap: () => context.push('/product/${p.id}'),
                       ),
                     );

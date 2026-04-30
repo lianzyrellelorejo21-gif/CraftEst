@@ -61,11 +61,32 @@ class _AddressesPageState extends ConsumerState<AddressesPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    TextField(controller: labelCtrl, decoration: const InputDecoration(labelText: 'Label')),
-                    TextField(controller: streetCtrl, decoration: const InputDecoration(labelText: 'Street address')),
-                    TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: 'City')),
-                    TextField(controller: stateCtrl, decoration: const InputDecoration(labelText: 'State (optional)')),
-                    TextField(controller: postalCtrl, decoration: const InputDecoration(labelText: 'Postal code (optional)')),
+                    TextField(
+                      controller: labelCtrl,
+                      decoration: const InputDecoration(labelText: 'Label'),
+                    ),
+                    TextField(
+                      controller: streetCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Street address',
+                      ),
+                    ),
+                    TextField(
+                      controller: cityCtrl,
+                      decoration: const InputDecoration(labelText: 'City'),
+                    ),
+                    TextField(
+                      controller: stateCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'State (optional)',
+                      ),
+                    ),
+                    TextField(
+                      controller: postalCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Postal code (optional)',
+                      ),
+                    ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Set as default'),
@@ -101,7 +122,9 @@ class _AddressesPageState extends ConsumerState<AddressesPage> {
           'street_address': streetCtrl.text.trim(),
           'city': cityCtrl.text.trim(),
           'state': stateCtrl.text.trim().isEmpty ? null : stateCtrl.text.trim(),
-          'postal_code': postalCtrl.text.trim().isEmpty ? null : postalCtrl.text.trim(),
+          'postal_code': postalCtrl.text.trim().isEmpty
+              ? null
+              : postalCtrl.text.trim(),
           'is_default': isDefault,
         },
       );
@@ -130,7 +153,8 @@ class _AddressesPageState extends ConsumerState<AddressesPage> {
   String _errorText(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -154,7 +178,9 @@ class _AddressesPageState extends ConsumerState<AddressesPage> {
                   if (_addresses.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Text('No addresses yet. Add your first delivery address.'),
+                      child: Text(
+                        'No addresses yet. Add your first delivery address.',
+                      ),
                     ),
                   ..._addresses.map((a) {
                     final label = (a['label'] ?? 'Address').toString();
@@ -235,7 +261,10 @@ class _AddressCard extends StatelessWidget {
                     if (isDefault) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDDF0DE),
                           borderRadius: BorderRadius.circular(999),

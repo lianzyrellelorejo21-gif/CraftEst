@@ -39,12 +39,18 @@ final adminDeliveriesProvider = FutureProvider<List<Map<String, dynamic>>>((
       .toList();
 });
 
-final adminDeliveryAssignmentsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>('/admin/delivery-assignments');
-  final list = (res.data?['data'] as List<dynamic>? ?? const []);
-  return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-});
+final adminDeliveryAssignmentsProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+      final dio = ref.watch(dioProvider);
+      final res = await dio.get<Map<String, dynamic>>(
+        '/admin/delivery-assignments',
+      );
+      final list = (res.data?['data'] as List<dynamic>? ?? const []);
+      return list
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    });
 
 class AdminOrdersPage extends ConsumerStatefulWidget {
   const AdminOrdersPage({super.key});
@@ -156,13 +162,12 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
               items: riders.map((r) {
                 final id = r['id'].toString();
                 final name = (r['name'] ?? 'Rider').toString();
-                return DropdownMenuItem<String>(
-                  value: id,
-                  child: Text(name),
-                );
+                return DropdownMenuItem<String>(value: id, child: Text(name));
               }).toList(),
               onChanged: (v) => setDialogState(() => selectedId = v),
-              decoration: const InputDecoration(labelText: 'Delivery personnel'),
+              decoration: const InputDecoration(
+                labelText: 'Delivery personnel',
+              ),
             );
           },
         ),
@@ -184,9 +189,10 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.post('/admin/orders/$orderId/assign-delivery', data: {
-        'delivery_personnel_id': selectedId,
-      });
+      await dio.post(
+        '/admin/orders/$orderId/assign-delivery',
+        data: {'delivery_personnel_id': selectedId},
+      );
       ref.invalidate(adminOrdersProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -243,10 +249,13 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.post('/admin/orders/$orderId/delivery-proof', data: {
-        'proof_image_url': urlCtrl.text.trim(),
-        if (noteCtrl.text.trim().isNotEmpty) 'note': noteCtrl.text.trim(),
-      });
+      await dio.post(
+        '/admin/orders/$orderId/delivery-proof',
+        data: {
+          'proof_image_url': urlCtrl.text.trim(),
+          if (noteCtrl.text.trim().isNotEmpty) 'note': noteCtrl.text.trim(),
+        },
+      );
       ref.invalidate(adminDeliveryAssignmentsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -306,11 +315,15 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.post('/admin/deliveries', data: {
-        'name': nameCtrl.text.trim(),
-        if (phoneCtrl.text.trim().isNotEmpty) 'phone': phoneCtrl.text.trim(),
-        if (vehicleCtrl.text.trim().isNotEmpty) 'vehicle_type': vehicleCtrl.text.trim(),
-      });
+      await dio.post(
+        '/admin/deliveries',
+        data: {
+          'name': nameCtrl.text.trim(),
+          if (phoneCtrl.text.trim().isNotEmpty) 'phone': phoneCtrl.text.trim(),
+          if (vehicleCtrl.text.trim().isNotEmpty)
+            'vehicle_type': vehicleCtrl.text.trim(),
+        },
+      );
       ref.invalidate(adminDeliveriesProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -326,7 +339,9 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
     }
   }
 
-  Future<void> _openDeliveryStaffModal(List<Map<String, dynamic>> riders) async {
+  Future<void> _openDeliveryStaffModal(
+    List<Map<String, dynamic>> riders,
+  ) async {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
@@ -458,7 +473,8 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
     final asyncDeliveries = ref.watch(adminDeliveriesProvider);
     final asyncAssignments = ref.watch(adminDeliveryAssignmentsProvider);
     final deliveries = asyncDeliveries.valueOrNull ?? const [];
-    final assignments = asyncAssignments.valueOrNull ?? const <Map<String, dynamic>>[];
+    final assignments =
+        asyncAssignments.valueOrNull ?? const <Map<String, dynamic>>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -495,7 +511,10 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
             SizedBox(
               height: 50,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 scrollDirection: Axis.horizontal,
                 itemBuilder: (context, i) {
                   final s = _filters[i];
@@ -522,7 +541,8 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                       padding: EdgeInsets.all(12),
                       child: AdminEmptyStateCard(
                         title: 'No orders in this status',
-                        subtitle: 'Try another status filter or refresh to sync latest orders.',
+                        subtitle:
+                            'Try another status filter or refresh to sync latest orders.',
                         icon: Icons.receipt_long_outlined,
                       ),
                     );
@@ -537,8 +557,8 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                       final status = (o['status'] ?? 'pending')
                           .toString()
                           .toLowerCase();
-                      final paymentStatus =
-                          (o['payment_status'] ?? 'pending').toString();
+                      final paymentStatus = (o['payment_status'] ?? 'pending')
+                          .toString();
                       final next = _nextStatus(status);
                       final isTerminal =
                           status == 'cancelled' || status == 'failed';
@@ -588,9 +608,9 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                                       onPressed: _busy
                                           ? null
                                           : () => _setStatus(
-                                                orderId: orderId,
-                                                nextStatus: next,
-                                              ),
+                                              orderId: orderId,
+                                              nextStatus: next,
+                                            ),
                                       child: Text(
                                         'Move to ${next.replaceAll('_', ' ')}',
                                       ),
@@ -600,9 +620,9 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                                       onPressed: _busy
                                           ? null
                                           : () => _assignDelivery(
-                                                orderId: orderId,
-                                                riders: deliveries,
-                                              ),
+                                              orderId: orderId,
+                                              riders: deliveries,
+                                            ),
                                       child: const Text('Assign Delivery'),
                                     ),
                                   if (status == 'ready' ||
@@ -613,12 +633,12 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                                       onPressed: _busy
                                           ? null
                                           : () => _openDeliveryToolsModal(
-                                                orderId: orderId,
-                                                status: status,
-                                                paymentStatus: paymentStatus,
-                                                riders: deliveries,
-                                                assignment: assignment,
-                                              ),
+                                              orderId: orderId,
+                                              status: status,
+                                              paymentStatus: paymentStatus,
+                                              riders: deliveries,
+                                              assignment: assignment,
+                                            ),
                                       child: const Text('Delivery Tools'),
                                     ),
                                   if ((status == 'delivered' ||
@@ -628,10 +648,11 @@ class _AdminOrdersPageState extends ConsumerState<AdminOrdersPage> {
                                       onPressed: _busy
                                           ? null
                                           : () => _confirmCod(
-                                                orderId: orderId,
-                                                deliveryPersonnelId: assignment?['delivery_personnel_id']
-                                                    ?.toString(),
-                                              ),
+                                              orderId: orderId,
+                                              deliveryPersonnelId:
+                                                  assignment?['delivery_personnel_id']
+                                                      ?.toString(),
+                                            ),
                                       child: const Text('Confirm COD'),
                                     ),
                                 ],
@@ -681,7 +702,11 @@ class _StatusBadge extends StatelessWidget {
       ),
       child: Text(
         status.replaceAll('_', ' '),
-        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
       ),
     );
   }

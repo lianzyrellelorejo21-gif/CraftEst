@@ -44,7 +44,8 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
   String _err(Object e) {
     if (e is DioException) {
       final data = e.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       return e.message ?? 'Request failed';
     }
     return 'Something went wrong';
@@ -100,7 +101,11 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
               runSpacing: 8,
               children: [
                 _sectionChip('financial', 'Financial', Icons.payments_outlined),
-                _sectionChip('operations', 'Operations', Icons.settings_suggest_outlined),
+                _sectionChip(
+                  'operations',
+                  'Operations',
+                  Icons.settings_suggest_outlined,
+                ),
                 _sectionChip('customer', 'Customer', Icons.people_outline),
                 _sectionChip('risk', 'Risk', Icons.warning_amber_outlined),
               ],
@@ -129,9 +134,11 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
             asyncSales.when(
               data: (data) {
                 final summary =
-                    (data['summary'] as Map?)?.cast<String, dynamic>() ?? const {};
+                    (data['summary'] as Map?)?.cast<String, dynamic>() ??
+                    const {};
                 final split =
-                    (data['split'] as Map?)?.cast<String, dynamic>() ?? const {};
+                    (data['split'] as Map?)?.cast<String, dynamic>() ??
+                    const {};
                 final trend = (data['trend'] as List<dynamic>? ?? const [])
                     .whereType<Map>()
                     .map((e) => Map<String, dynamic>.from(e))
@@ -148,7 +155,9 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                 final maxRevenue = trend.fold<double>(
                   1,
                   (m, e) =>
-                      ((double.tryParse((e['revenue'] ?? '0').toString()) ?? 0) > m)
+                      ((double.tryParse((e['revenue'] ?? '0').toString()) ??
+                              0) >
+                          m)
                       ? (double.tryParse((e['revenue'] ?? '0').toString()) ?? 0)
                       : m,
                 );
@@ -190,9 +199,13 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                       else
                         ...trend.map((row) {
                           final revenue =
-                              double.tryParse((row['revenue'] ?? '0').toString()) ??
+                              double.tryParse(
+                                (row['revenue'] ?? '0').toString(),
+                              ) ??
                               0;
-                          final ratio = (revenue / maxRevenue).clamp(0, 1).toDouble();
+                          final ratio = (revenue / maxRevenue)
+                              .clamp(0, 1)
+                              .toDouble();
                           return Card(
                             child: ListTile(
                               title: Text((row['date'] ?? '-').toString()),
@@ -277,7 +290,9 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.warning_amber_outlined),
-                        title: Text('Potential Failed/Unfinished Orders: $failedOrders'),
+                        title: Text(
+                          'Potential Failed/Unfinished Orders: $failedOrders',
+                        ),
                         subtitle: Text(
                           'Estimated risk rate: ${failRate.toStringAsFixed(1)}%',
                         ),
@@ -307,10 +322,11 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                   return const SizedBox.shrink();
                 }
 
-                final products = (data['products'] as List<dynamic>? ?? const [])
-                    .whereType<Map>()
-                    .map((e) => Map<String, dynamic>.from(e))
-                    .toList();
+                final products =
+                    (data['products'] as List<dynamic>? ?? const [])
+                        .whereType<Map>()
+                        .map((e) => Map<String, dynamic>.from(e))
+                        .toList();
                 final flowers = (data['flowers'] as List<dynamic>? ?? const [])
                     .whereType<Map>()
                     .map((e) => Map<String, dynamic>.from(e))
@@ -322,33 +338,39 @@ class _AdminAnalyticsPageState extends ConsumerState<AdminAnalyticsPage> {
                     if (products.isEmpty)
                       const AdminEmptyStateCard(
                         title: 'No product sales yet',
-                        subtitle: 'Top-selling products will appear after completed sales.',
+                        subtitle:
+                            'Top-selling products will appear after completed sales.',
                       )
                     else
-                      ...products.map((p) => Card(
-                            child: ListTile(
-                              title: Text((p['item_name'] ?? '-').toString()),
-                              subtitle: Text(
-                                'Units: ${p['units_sold'] ?? 0} | Revenue: PHP ${p['revenue'] ?? 0}',
-                              ),
+                      ...products.map(
+                        (p) => Card(
+                          child: ListTile(
+                            title: Text((p['item_name'] ?? '-').toString()),
+                            subtitle: Text(
+                              'Units: ${p['units_sold'] ?? 0} | Revenue: PHP ${p['revenue'] ?? 0}',
                             ),
-                          )),
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 10),
                     const AdminSectionTitle('Top Flowers (Custom Bouquets)'),
                     if (flowers.isEmpty)
                       const AdminEmptyStateCard(
                         title: 'No custom bouquet flower sales yet',
-                        subtitle: 'Flower sales will appear once bouquet orders are completed.',
+                        subtitle:
+                            'Flower sales will appear once bouquet orders are completed.',
                       )
                     else
-                      ...flowers.map((f) => Card(
-                            child: ListTile(
-                              title: Text((f['item_name'] ?? '-').toString()),
-                              subtitle: Text(
-                                'Stems: ${f['units_sold'] ?? 0} | Revenue: PHP ${f['revenue'] ?? 0}',
-                              ),
+                      ...flowers.map(
+                        (f) => Card(
+                          child: ListTile(
+                            title: Text((f['item_name'] ?? '-').toString()),
+                            subtitle: Text(
+                              'Stems: ${f['units_sold'] ?? 0} | Revenue: PHP ${f['revenue'] ?? 0}',
                             ),
-                          )),
+                          ),
+                        ),
+                      ),
                   ],
                 );
               },
@@ -387,9 +409,9 @@ class _MetricCard extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(title),
