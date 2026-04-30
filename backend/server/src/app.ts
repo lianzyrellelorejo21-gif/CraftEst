@@ -1,10 +1,11 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { errorMiddleware } from "./middleware/errorMiddleware.js";
 import { requestContextMiddleware } from "./middleware/requestContextMiddleware.js";
-import { rateLimitMiddleware } from "./middleware/rateLimitMiddleware.js";
 import { getCounters, setCounter } from "./observability/metrics.js";
 import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
@@ -29,7 +30,6 @@ export function createApp() {
     .filter(Boolean);
 
   app.use(requestContextMiddleware);
-  app.use(rateLimitMiddleware(env.rateLimitMaxRequests, env.rateLimitWindowMs));
 
   app.use(
     cors({
@@ -52,6 +52,17 @@ export function createApp() {
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "x-request-id"],
     }),
+  );
+
+  // Security Middlewares (placed after CORS to not block preflight requests with rate limits)
+  app.use(helmet());
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000, // 15 minutes
+      max: 100, // Limit each IP to 100 requests per `window`
+      standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+      legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+    })
   );
 
   app.use(express.json());

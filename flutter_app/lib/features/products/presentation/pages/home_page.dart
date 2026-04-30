@@ -196,6 +196,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                               ) {
                                 final p = filtered[i];
                                 return ProductCard(
+                                  id: p.id,
                                   name: p.name,
                                   categoryLabel: p.categoryName,
                                   priceLabel: formatMoney(p.price),

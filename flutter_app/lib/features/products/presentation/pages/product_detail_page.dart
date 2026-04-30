@@ -61,18 +61,22 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: AspectRatio(
-                          aspectRatio: 4 / 3,
-                          child: p.imageUrls.isNotEmpty
-                              ? Image.network(
-                                  p.imageUrls.first,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      _imagePlaceholder(),
-                                )
-                              : _imagePlaceholder(),
+                      Hero(
+                        tag: 'product-image-${p.id}',
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: AspectRatio(
+                            aspectRatio: 4 / 3,
+                            child: p.imageUrls.isNotEmpty
+                                ? Image.network(
+                                    p.imageUrls.first,
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            _imagePlaceholder(),
+                                  )
+                                : _imagePlaceholder(),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),

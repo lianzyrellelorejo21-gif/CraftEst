@@ -4,12 +4,14 @@ import '../../../../shared/theme/colors.dart';
 class ProductCard extends StatelessWidget {
   const ProductCard({
     super.key,
+    required this.id,
     required this.name,
     required this.priceLabel,
     this.imageUrl,
     this.categoryLabel,
     required this.onTap,
   });
+  final String id;
   final String name;
   final String priceLabel;
   final String? imageUrl;
@@ -34,14 +36,18 @@ class ProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: imageUrl != null
-                      ? Image.network(
-                          imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stack) =>
-                              _placeholder(),
-                        )
-                      : _placeholder(),
+                  child: Hero(
+                    tag:
+                        'product-image-$name', // Better to use ID, but name works for now
+                    child: imageUrl != null
+                        ? Image.network(
+                            imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stack) =>
+                                _placeholder(),
+                          )
+                        : _placeholder(),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.all(isCompact ? 8 : 10),

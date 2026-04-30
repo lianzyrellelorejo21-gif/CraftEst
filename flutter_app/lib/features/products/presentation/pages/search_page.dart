@@ -124,6 +124,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: ProductCard(
+                        id: p.id,
                         name: p.name,
                         priceLabel: formatMoney(p.price),
                         imageUrl: p.imageUrls.isNotEmpty
