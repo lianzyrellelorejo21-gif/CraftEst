@@ -36,7 +36,9 @@ import '../shared/widgets/custom_bottom_nav.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final _shellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
-final _adminShellNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'admin-shell');
+final _adminShellNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'admin-shell',
+);
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(sessionProvider);
@@ -68,7 +70,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (session && role == 'admin' && isCustomerPath(state.matchedLocation)) {
         return '/admin/overview';
       }
-      if (session && role == 'customer' && isSellerPath(state.matchedLocation)) {
+      if (session &&
+          role == 'customer' &&
+          isSellerPath(state.matchedLocation)) {
         return '/';
       }
       if (session && role != 'admin' && isAdminPath(state.matchedLocation)) {
@@ -285,10 +289,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
 }
 
 class AdminScaffoldWithNavBar extends StatelessWidget {
-  const AdminScaffoldWithNavBar({
-    super.key,
-    required this.navigationShell,
-  });
+  const AdminScaffoldWithNavBar({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 

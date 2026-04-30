@@ -11,7 +11,7 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 );
 
 final storageServiceProvider = Provider<StorageService>(
-  (ref) => StorageService(ref.watch(sharedPreferencesProvider)),
+  (ref) => throw UnimplementedError('Bootstrap StorageService in main.dart'),
 );
 
 final dioProvider = Provider<Dio>((ref) {
@@ -99,10 +99,7 @@ final dioProvider = Provider<Dio>((ref) {
                 ...error.requestOptions.headers,
                 'Authorization': 'Bearer $refreshedAccess',
               },
-              extra: {
-                ...error.requestOptions.extra,
-                'retriedAfter401': true,
-              },
+              extra: {...error.requestOptions.extra, 'retriedAfter401': true},
             );
             final retried = await dio.fetch<dynamic>(retryOptions);
             return handler.resolve(retried);

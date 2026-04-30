@@ -9,9 +9,13 @@ import '../../../../core/services/api_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/admin_ui.dart';
 
-final adminAccessControlProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+final adminAccessControlProvider = FutureProvider<Map<String, dynamic>>((
+  ref,
+) async {
   final dio = ref.watch(dioProvider);
-  final res = await dio.get<Map<String, dynamic>>('/admin/settings/access-control');
+  final res = await dio.get<Map<String, dynamic>>(
+    '/admin/settings/access-control',
+  );
   return res.data ?? <String, dynamic>{};
 });
 
@@ -72,15 +76,17 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
       _phone.text = (data['contact_phone'] ?? '').toString();
       _email.text = (data['contact_email'] ?? '').toString();
       _cod.text = (data['cod_instructions'] ?? '').toString();
-      _businessHours.text = const JsonEncoder.withIndent('  ').convert(
-        data['business_hours'] ?? {},
-      );
-      _deliveryZones.text = const JsonEncoder.withIndent('  ').convert(
-        data['delivery_zones'] ?? [],
-      );
+      _businessHours.text = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(data['business_hours'] ?? {});
+      _deliveryZones.text = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(data['delivery_zones'] ?? []);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -91,32 +97,46 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
     setState(() => _saving = true);
     try {
       final dio = ref.read(dioProvider);
-      final parsedBusiness = jsonDecode(_businessHours.text) as Map<String, dynamic>;
+      final parsedBusiness =
+          jsonDecode(_businessHours.text) as Map<String, dynamic>;
       final parsedZones = jsonDecode(_deliveryZones.text) as List<dynamic>;
 
-      await dio.patch('/admin/settings', data: {
-        'shop_name': _shopName.text.trim(),
-        'shop_description': _description.text.trim().isEmpty ? null : _description.text.trim(),
-        'contact_phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
-        'contact_email': _email.text.trim().isEmpty ? null : _email.text.trim(),
-        'cod_instructions': _cod.text.trim().isEmpty ? null : _cod.text.trim(),
-      });
-      await dio.patch('/admin/settings/business-hours', data: {
-        'business_hours': parsedBusiness,
-      });
-      await dio.patch('/admin/settings/delivery-zones', data: {
-        'delivery_zones': parsedZones,
-      });
+      await dio.patch(
+        '/admin/settings',
+        data: {
+          'shop_name': _shopName.text.trim(),
+          'shop_description': _description.text.trim().isEmpty
+              ? null
+              : _description.text.trim(),
+          'contact_phone': _phone.text.trim().isEmpty
+              ? null
+              : _phone.text.trim(),
+          'contact_email': _email.text.trim().isEmpty
+              ? null
+              : _email.text.trim(),
+          'cod_instructions': _cod.text.trim().isEmpty
+              ? null
+              : _cod.text.trim(),
+        },
+      );
+      await dio.patch(
+        '/admin/settings/business-hours',
+        data: {'business_hours': parsedBusiness},
+      );
+      await dio.patch(
+        '/admin/settings/delivery-zones',
+        data: {'delivery_zones': parsedZones},
+      );
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Settings saved')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Settings saved')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_err(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -214,15 +234,20 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                         (data['policy'] as Map?)?.cast<String, dynamic>() ??
                         const {};
                     final configured =
-                        (data['configured_accounts'] as Map?)?.cast<String, dynamic>() ??
+                        (data['configured_accounts'] as Map?)
+                            ?.cast<String, dynamic>() ??
                         const {};
                     final roleTotals =
-                        (data['role_totals'] as Map?)?.cast<String, dynamic>() ?? const {};
-                    final seller = (configured['seller'] as Map?)?.cast<String, dynamic>();
-                    final admins = (configured['admins'] as List<dynamic>? ?? const [])
-                        .whereType<Map>()
-                        .map((e) => Map<String, dynamic>.from(e))
-                        .toList();
+                        (data['role_totals'] as Map?)
+                            ?.cast<String, dynamic>() ??
+                        const {};
+                    final seller = (configured['seller'] as Map?)
+                        ?.cast<String, dynamic>();
+                    final admins =
+                        (configured['admins'] as List<dynamic>? ?? const [])
+                            .whereType<Map>()
+                            .map((e) => Map<String, dynamic>.from(e))
+                            .toList();
 
                     return Card(
                       child: Padding(
@@ -236,9 +261,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                                 const SizedBox(width: 8),
                                 Text(
                                   'Role Governance',
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -248,16 +272,28 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                               runSpacing: 8,
                               children: [
                                 Chip(
-                                  label: Text('Admins: ${roleTotals['admins'] ?? 0}'),
-                                  avatar: const Icon(Icons.admin_panel_settings, size: 18),
-                                ),
-                                Chip(
-                                  label: Text('Sellers: ${roleTotals['sellers'] ?? 0}'),
-                                  avatar: const Icon(Icons.storefront_outlined, size: 18),
+                                  label: Text(
+                                    'Admins: ${roleTotals['admins'] ?? 0}',
+                                  ),
+                                  avatar: const Icon(
+                                    Icons.admin_panel_settings,
+                                    size: 18,
+                                  ),
                                 ),
                                 Chip(
                                   label: Text(
-                                    (policy['enforce_single_seller'] ?? false) == true
+                                    'Sellers: ${roleTotals['sellers'] ?? 0}',
+                                  ),
+                                  avatar: const Icon(
+                                    Icons.storefront_outlined,
+                                    size: 18,
+                                  ),
+                                ),
+                                Chip(
+                                  label: Text(
+                                    (policy['enforce_single_seller'] ??
+                                                false) ==
+                                            true
                                         ? 'Single Seller: Enforced'
                                         : 'Single Seller: Off',
                                   ),
@@ -302,27 +338,34 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                         children: [
                           Text(
                             'Business Profile',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 10),
                           TextField(
                             controller: _shopName,
-                            decoration: const InputDecoration(labelText: 'Shop Name'),
+                            decoration: const InputDecoration(
+                              labelText: 'Shop Name',
+                            ),
                           ),
                           TextField(
                             controller: _description,
-                            decoration: const InputDecoration(labelText: 'Description'),
+                            decoration: const InputDecoration(
+                              labelText: 'Description',
+                            ),
                             maxLines: 2,
                           ),
                           TextField(
                             controller: _phone,
-                            decoration: const InputDecoration(labelText: 'Contact Phone'),
+                            decoration: const InputDecoration(
+                              labelText: 'Contact Phone',
+                            ),
                           ),
                           TextField(
                             controller: _email,
-                            decoration: const InputDecoration(labelText: 'Contact Email'),
+                            decoration: const InputDecoration(
+                              labelText: 'Contact Email',
+                            ),
                           ),
                         ],
                       ),
@@ -339,9 +382,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                         children: [
                           Text(
                             'Cash on Delivery (CoD)',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
                           const AdminInlineHint(
@@ -352,7 +394,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                             controller: _cod,
                             maxLines: 4,
                             decoration: const InputDecoration(
-                              hintText: 'Example: Prepare exact amount for COD.',
+                              hintText:
+                                  'Example: Prepare exact amount for COD.',
                             ),
                           ),
                         ],
@@ -374,9 +417,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                         children: [
                           Text(
                             'Business Hours (JSON)',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
                           const AdminInlineHint(
@@ -387,7 +429,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                             controller: _businessHours,
                             maxLines: 8,
                             decoration: const InputDecoration(
-                              hintText: '{"monday":{"open":"09:00","close":"18:00"}}',
+                              hintText:
+                                  '{"monday":{"open":"09:00","close":"18:00"}}',
                             ),
                           ),
                         ],
@@ -403,9 +446,8 @@ class _AdminSettingsPageState extends ConsumerState<AdminSettingsPage> {
                         children: [
                           Text(
                             'Delivery Zones (JSON)',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
                           const AdminInlineHint(

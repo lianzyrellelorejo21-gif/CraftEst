@@ -4,7 +4,7 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.3
+  sdk: ^3.11.0
 
 dependencies:
   flutter:
@@ -17,6 +17,7 @@ dependencies:
   intl: ^0.19.0
   flutter_svg: ^2.0.10+1
   flutter_dotenv: ^5.2.1
+  flutter_secure_storage: ^10.0.0
 
 dev_dependencies:
   flutter_test:

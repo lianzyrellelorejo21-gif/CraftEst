@@ -5,18 +5,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/api_service.dart';
 import '../widgets/admin_ui.dart';
 
-final adminPromotionsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+final adminPromotionsProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
   final dio = ref.watch(dioProvider);
   final res = await dio.get<Map<String, dynamic>>('/admin/promotions');
   final list = (res.data?['data'] as List<dynamic>? ?? const []);
-  return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  return list
+      .whereType<Map>()
+      .map((e) => Map<String, dynamic>.from(e))
+      .toList();
 });
 
 class AdminPromotionsPage extends ConsumerStatefulWidget {
   const AdminPromotionsPage({super.key});
 
   @override
-  ConsumerState<AdminPromotionsPage> createState() => _AdminPromotionsPageState();
+  ConsumerState<AdminPromotionsPage> createState() =>
+      _AdminPromotionsPageState();
 }
 
 class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
@@ -37,8 +43,12 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
   }
 
   Future<void> _openDialog({Map<String, dynamic>? existing}) async {
-    final codeCtrl = TextEditingController(text: (existing?['code'] ?? '').toString());
-    final nameCtrl = TextEditingController(text: (existing?['name'] ?? '').toString());
+    final codeCtrl = TextEditingController(
+      text: (existing?['code'] ?? '').toString(),
+    );
+    final nameCtrl = TextEditingController(
+      text: (existing?['name'] ?? '').toString(),
+    );
     final valueCtrl = TextEditingController(
       text: (existing?['discount_value'] ?? '').toString(),
     );
@@ -71,17 +81,25 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
                 ),
                 TextField(
                   controller: valueCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Discount Value'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Discount Value',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   initialValue: discountType,
                   items: const [
-                    DropdownMenuItem(value: 'percentage', child: Text('Percentage')),
+                    DropdownMenuItem(
+                      value: 'percentage',
+                      child: Text('Percentage'),
+                    ),
                     DropdownMenuItem(value: 'fixed', child: Text('Fixed')),
                   ],
-                  onChanged: (v) => setDialogState(() => discountType = v ?? 'percentage'),
+                  onChanged: (v) =>
+                      setDialogState(() => discountType = v ?? 'percentage'),
                   decoration: const InputDecoration(labelText: 'Discount Type'),
                 ),
                 const SizedBox(height: 8),
@@ -89,7 +107,10 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
                   initialValue: applyTo,
                   items: const [
                     DropdownMenuItem(value: 'all', child: Text('All')),
-                    DropdownMenuItem(value: 'products', child: Text('Products')),
+                    DropdownMenuItem(
+                      value: 'products',
+                      child: Text('Products'),
+                    ),
                     DropdownMenuItem(
                       value: 'custom_orders',
                       child: Text('Custom Orders'),
@@ -100,13 +121,19 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
                 ),
                 TextField(
                   controller: minPurchaseCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Min Purchase (optional)'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Min Purchase (optional)',
+                  ),
                 ),
                 TextField(
                   controller: usageLimitCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Usage Limit (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Usage Limit (optional)',
+                  ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -139,7 +166,9 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
         discountValue <= 0) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Code, name, and positive discount value are required')),
+        const SnackBar(
+          content: Text('Code, name, and positive discount value are required'),
+        ),
       );
       return;
     }
@@ -169,11 +198,17 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
       await _refresh();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(existing == null ? 'Promotion created' : 'Promotion updated')),
+        SnackBar(
+          content: Text(
+            existing == null ? 'Promotion created' : 'Promotion updated',
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -206,12 +241,14 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
       await dio.delete('/admin/promotions/$id');
       await _refresh();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Promotion deleted')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Promotion deleted')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -222,13 +259,16 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
     setState(() => _busy = true);
     try {
       final dio = ref.read(dioProvider);
-      await dio.patch('/admin/promotions/${promo['id']}', data: {
-        'is_active': !(promo['is_active'] == true),
-      });
+      await dio.patch(
+        '/admin/promotions/${promo['id']}',
+        data: {'is_active': !(promo['is_active'] == true)},
+      );
       await _refresh();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(e))));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_err(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -252,60 +292,59 @@ class _AdminPromotionsPageState extends ConsumerState<AdminPromotionsPage> {
         onRefresh: _refresh,
         child: asyncPromos.when(
           data: (rows) {
-            final content = rows
-                .map((p) {
-                  final active = p['is_active'] == true;
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            final content = rows.map((p) {
+              final active = p['is_active'] == true;
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${p['code']} | ${p['name']}',
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                              ),
-                              Switch(
-                                value: active,
-                                onChanged: _busy ? null : (_) => _toggleActive(p),
-                              ),
-                            ],
+                          Expanded(
+                            child: Text(
+                              '${p['code']} | ${p['name']}',
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
                           ),
-                          Text(
-                            '${p['discount_type']} ${p['discount_value']} | apply_to: ${p['apply_to']}',
-                          ),
-                          Text(
-                            'Used: ${p['used_count'] ?? 0}/${p['usage_limit'] ?? 'infinity'} | Min: ${p['min_purchase'] ?? 0}',
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              OutlinedButton(
-                                onPressed: _busy ? null : () => _openDialog(existing: p),
-                                child: const Text('Edit'),
-                              ),
-                              OutlinedButton(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _deletePromo(p['id'].toString()),
-                                child: const Text('Delete'),
-                              ),
-                            ],
+                          Switch(
+                            value: active,
+                            onChanged: _busy ? null : (_) => _toggleActive(p),
                           ),
                         ],
                       ),
-                    ),
-                  );
-                })
-                .toList();
+                      Text(
+                        '${p['discount_type']} ${p['discount_value']} | apply_to: ${p['apply_to']}',
+                      ),
+                      Text(
+                        'Used: ${p['used_count'] ?? 0}/${p['usage_limit'] ?? 'infinity'} | Min: ${p['min_purchase'] ?? 0}',
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _openDialog(existing: p),
+                            child: const Text('Edit'),
+                          ),
+                          OutlinedButton(
+                            onPressed: _busy
+                                ? null
+                                : () => _deletePromo(p['id'].toString()),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList();
             if (rows.isEmpty) {
               return ListView(
                 padding: const EdgeInsets.all(12),
